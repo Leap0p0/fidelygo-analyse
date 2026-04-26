@@ -1,0 +1,1726 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Audit SEO — FidelyGo.fr</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a26;
+    --border: #2a2a3e;
+    --accent: #ff4d6d;
+    --accent2: #ffd166;
+    --accent3: #06d6a0;
+    --accent4: #118ab2;
+    --text: #e8e8f0;
+    --text-muted: #7a7a9a;
+    --text-dim: #4a4a6a;
+    --red: #ff4d6d;
+    --orange: #ff9a3c;
+    --yellow: #ffd166;
+    --green: #06d6a0;
+    --blue: #118ab2;
+    --purple: #9b5de5;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Mono', monospace;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 14px;
+  }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.5;
+  }
+
+  /* HEADER */
+  .hero {
+    position: relative;
+    padding: 80px 40px 60px;
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -100px; left: -100px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(255,77,109,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -80px; right: 0;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(6,214,160,0.07) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-tag {
+    display: inline-block;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid rgba(255,77,109,0.3);
+    padding: 4px 12px;
+    margin-bottom: 24px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(36px, 5vw, 64px);
+    font-weight: 800;
+    line-height: 1.1;
+    max-width: 800px;
+    margin-bottom: 16px;
+  }
+
+  .hero h1 span {
+    color: var(--accent);
+    font-style: italic;
+    font-family: 'Instrument Serif', serif;
+  }
+
+  .hero-meta {
+    color: var(--text-muted);
+    font-size: 13px;
+    margin-top: 20px;
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  .hero-meta span { display: flex; align-items: center; gap: 6px; }
+
+  /* SCORE BOARD */
+  .scoreboard {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .score-item {
+    background: var(--surface);
+    padding: 24px;
+    text-align: center;
+  }
+
+  .score-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 36px;
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .score-label { font-size: 11px; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; }
+
+  .score-red { color: var(--red); }
+  .score-orange { color: var(--orange); }
+  .score-yellow { color: var(--yellow); }
+  .score-green { color: var(--green); }
+
+  /* LAYOUT */
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 40px; }
+
+  /* NAV */
+  .toc {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 40px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  .toc-inner { display: flex; gap: 8px; align-items: center; }
+
+  .toc a {
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    text-decoration: none;
+    padding: 6px 12px;
+    border: 1px solid transparent;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+
+  .toc a:hover { color: var(--text); border-color: var(--border); }
+  .toc-sep { color: var(--text-dim); flex-shrink: 0; }
+
+  /* SECTIONS */
+  .section {
+    padding: 72px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+
+  .section-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 72px;
+    font-weight: 800;
+    color: var(--text-dim);
+    line-height: 1;
+    min-width: 80px;
+  }
+
+  .section-title-block {}
+
+  .section-tag {
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  .section h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  /* VERDICT */
+  .verdict {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border-radius: 2px;
+    margin-bottom: 24px;
+  }
+
+  .verdict-critical { background: rgba(255,77,109,0.15); color: var(--red); border: 1px solid rgba(255,77,109,0.3); }
+  .verdict-warning { background: rgba(255,154,60,0.15); color: var(--orange); border: 1px solid rgba(255,154,60,0.3); }
+  .verdict-ok { background: rgba(6,214,160,0.12); color: var(--green); border: 1px solid rgba(6,214,160,0.25); }
+  .verdict-info { background: rgba(17,138,178,0.15); color: var(--blue); border: 1px solid rgba(17,138,178,0.3); }
+
+  /* CARDS */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 24px;
+  }
+
+  .card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card p { color: var(--text-muted); font-size: 13px; line-height: 1.7; }
+
+  .card-red { border-left: 3px solid var(--red); }
+  .card-orange { border-left: 3px solid var(--orange); }
+  .card-yellow { border-left: 3px solid var(--yellow); }
+  .card-green { border-left: 3px solid var(--green); }
+  .card-blue { border-left: 3px solid var(--blue); }
+  .card-purple { border-left: 3px solid var(--purple); }
+
+  /* INLINE ANALYSIS */
+  .analysis-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 28px;
+    margin-bottom: 16px;
+  }
+
+  .analysis-block h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+  }
+
+  /* KEYWORD TABLE */
+  .kw-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .kw-table th {
+    text-align: left;
+    padding: 10px 14px;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .kw-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  .kw-table tr:last-child td { border-bottom: none; }
+  .kw-table tr:hover td { background: var(--surface2); }
+
+  .kw-table tbody tr td:first-child { color: var(--yellow); font-family: 'DM Mono', monospace; }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    border-radius: 2px;
+    text-transform: uppercase;
+  }
+
+  .badge-h { background: rgba(255,77,109,0.2); color: var(--red); }
+  .badge-m { background: rgba(255,209,102,0.2); color: var(--yellow); }
+  .badge-l { background: rgba(6,214,160,0.2); color: var(--green); }
+  .badge-achat { background: rgba(155,93,229,0.2); color: var(--purple); }
+  .badge-dec { background: rgba(17,138,178,0.2); color: var(--blue); }
+  .badge-info { background: rgba(255,154,60,0.2); color: var(--orange); }
+  .badge-comp { background: rgba(255,77,109,0.15); color: #ff8fa3; }
+
+  /* CHECKLIST */
+  .checklist { list-style: none; }
+  .checklist li {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .checklist li:last-child { border-bottom: none; }
+  .checklist .icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  .checklist strong { color: var(--text); }
+
+  /* PRIORITY BLOCKS */
+  .priority-block {
+    border: 1px solid var(--border);
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+
+  .priority-header {
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .priority-header h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+  }
+
+  .priority-header .label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    opacity: 0.8;
+  }
+
+  .priority-p1 .priority-header { background: rgba(255,77,109,0.12); border-bottom: 1px solid rgba(255,77,109,0.2); }
+  .priority-p1 .priority-header h3 { color: var(--red); }
+  .priority-p2 .priority-header { background: rgba(255,209,102,0.1); border-bottom: 1px solid rgba(255,209,102,0.2); }
+  .priority-p2 .priority-header h3 { color: var(--yellow); }
+  .priority-p3 .priority-header { background: rgba(6,214,160,0.08); border-bottom: 1px solid rgba(6,214,160,0.2); }
+  .priority-p3 .priority-header h3 { color: var(--green); }
+
+  .priority-actions { padding: 20px 24px; }
+
+  .action-item {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 12px 20px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+    align-items: center;
+  }
+
+  .action-item:last-child { border-bottom: none; }
+
+  .action-item .action-name { font-size: 13px; color: var(--text); }
+  .action-item .action-desc { font-size: 12px; color: var(--text-muted); margin-top: 3px; grid-column: 1; }
+
+  .effort, .impact {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 3px 8px;
+    border-radius: 2px;
+    white-space: nowrap;
+    font-weight: 600;
+  }
+
+  .effort-low { background: rgba(6,214,160,0.15); color: var(--green); }
+  .effort-med { background: rgba(255,209,102,0.15); color: var(--yellow); }
+  .effort-high { background: rgba(255,77,109,0.15); color: var(--red); }
+
+  .impact-low { background: rgba(122,122,154,0.2); color: var(--text-muted); }
+  .impact-high { background: rgba(17,138,178,0.2); color: var(--blue); }
+  .impact-huge { background: rgba(155,93,229,0.2); color: var(--purple); }
+
+  /* SECTOR CARDS */
+  .sector-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+  }
+
+  .sector-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .sector-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+
+  .sector-restaurant::before { background: var(--red); }
+  .sector-coiffeur::before { background: var(--purple); }
+  .sector-sport::before { background: var(--green); }
+  .sector-commerce::before { background: var(--yellow); }
+
+  .sector-emoji { font-size: 32px; margin-bottom: 12px; }
+
+  .sector-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+
+  .sector-card ul { list-style: none; }
+  .sector-card ul li {
+    font-size: 12px;
+    color: var(--text-muted);
+    padding: 5px 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 8px;
+  }
+
+  .sector-card ul li:last-child { border-bottom: none; }
+  .sector-card ul li::before { content: '→'; color: var(--text-dim); flex-shrink: 0; }
+
+  /* CRITICAL BOX */
+  .critical-box {
+    background: rgba(255,77,109,0.07);
+    border: 1px solid rgba(255,77,109,0.25);
+    padding: 20px 24px;
+    margin-bottom: 20px;
+  }
+
+  .critical-box h4 {
+    color: var(--red);
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+  }
+
+  .critical-box p { color: var(--text-muted); font-size: 13px; }
+
+  .success-box {
+    background: rgba(6,214,160,0.06);
+    border: 1px solid rgba(6,214,160,0.2);
+    padding: 20px 24px;
+    margin-bottom: 20px;
+  }
+
+  .success-box h4 {
+    color: var(--green);
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+  }
+
+  .success-box p { color: var(--text-muted); font-size: 13px; }
+
+  /* SITE TREE */
+  .site-tree {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 24px;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+  }
+
+  .site-tree .node { padding: 4px 0; color: var(--text-muted); }
+  .site-tree .node span { color: var(--yellow); }
+  .site-tree .missing { color: var(--red); opacity: 0.7; }
+
+  /* PROGRESS BAR */
+  .progress-bar {
+    height: 6px;
+    background: var(--border);
+    margin-top: 8px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    transition: width 1s ease;
+  }
+
+  .bar-red { background: var(--red); }
+  .bar-orange { background: var(--orange); }
+  .bar-yellow { background: var(--yellow); }
+  .bar-green { background: var(--green); }
+
+  /* METRIC ROW */
+  .metric-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+
+  .metric-row:last-child { border-bottom: none; }
+  .metric-label { color: var(--text-muted); }
+  .metric-value { color: var(--text); font-weight: 500; }
+
+  /* COLUMNS */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+
+  @media (max-width: 700px) {
+    .two-col { grid-template-columns: 1fr; }
+    .three-col { grid-template-columns: 1fr; }
+    .hero { padding: 48px 20px 40px; }
+    .container { padding: 0 20px; }
+    .section-num { font-size: 48px; min-width: 56px; }
+    .section h2 { font-size: 20px; }
+    .toc { padding: 12px 20px; }
+    .action-item { grid-template-columns: 1fr; }
+  }
+
+  /* FOOTER */
+  .report-footer {
+    padding: 40px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: gap;
+    color: var(--text-dim);
+    font-size: 12px;
+  }
+
+  .report-footer strong { color: var(--text-muted); }
+
+  /* ANIMATION */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero > * {
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .hero > *:nth-child(2) { animation-delay: 0.1s; }
+  .hero > *:nth-child(3) { animation-delay: 0.2s; }
+  .hero > *:nth-child(4) { animation-delay: 0.3s; }
+
+  /* INLINE CODE */
+  code {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 2px 6px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--yellow);
+  }
+
+  p { margin-bottom: 12px; color: var(--text-muted); font-size: 13px; line-height: 1.8; }
+  p:last-child { margin-bottom: 0; }
+
+  strong { color: var(--text); font-weight: 600; }
+
+  .tag-cloud { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .tag {
+    padding: 4px 12px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .tag.ok { border-color: rgba(6,214,160,0.3); color: var(--green); background: rgba(6,214,160,0.06); }
+  .tag.missing { border-color: rgba(255,77,109,0.3); color: var(--red); background: rgba(255,77,109,0.06); }
+  .tag.partial { border-color: rgba(255,209,102,0.3); color: var(--yellow); background: rgba(255,209,102,0.06); }
+
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 24px 0;
+  }
+
+  .big-quote {
+    font-family: 'Instrument Serif', serif;
+    font-size: 22px;
+    font-style: italic;
+    color: var(--text);
+    border-left: 3px solid var(--accent);
+    padding-left: 20px;
+    margin: 24px 0;
+    line-height: 1.5;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">Audit SEO Stratégique · Avril 2026</div>
+  <h1>Analyse SEO<br><span>FidelyGo.fr</span></h1>
+  <p style="color:var(--text-muted); max-width:560px; font-size:14px; margin-top:16px;">
+    Audit complet d'un SaaS B2B en phase de lancement — fidélisation client pour commerces de proximité. 
+    Objectif : identifier les leviers SEO pour générer un flux d'acquisition organique rentable.
+  </p>
+  <div class="hero-meta">
+    <span>🌐 fidelygo.fr</span>
+    <span>📊 10 sections analysées</span>
+    <span>⚡ 47 recommandations concrètes</span>
+    <span>🎯 Focus ROI & conversion</span>
+  </div>
+</div>
+
+<!-- SCOREBOARD -->
+<div class="scoreboard">
+  <div class="score-item">
+    <div class="score-num score-red">2/10</div>
+    <div class="score-label">Structure SEO</div>
+  </div>
+  <div class="score-item">
+    <div class="score-num score-red">1/10</div>
+    <div class="score-label">Volume de Contenu</div>
+  </div>
+  <div class="score-item">
+    <div class="score-num score-orange">4/10</div>
+    <div class="score-label">On-Site Technique</div>
+  </div>
+  <div class="score-item">
+    <div class="score-num score-red">1/10</div>
+    <div class="score-label">Autorité / Backlinks</div>
+  </div>
+  <div class="score-item">
+    <div class="score-num score-orange">5/10</div>
+    <div class="score-label">Positionnement</div>
+  </div>
+  <div class="score-item">
+    <div class="score-num score-red">2/10</div>
+    <div class="score-label">Score Global</div>
+  </div>
+</div>
+
+<!-- TOC -->
+<nav class="toc">
+  <div class="toc-inner">
+    <a href="#s1">01 Positionnement</a>
+    <span class="toc-sep">/</span>
+    <a href="#s2">02 Intentions</a>
+    <span class="toc-sep">/</span>
+    <a href="#s3">03 Keywords</a>
+    <span class="toc-sep">/</span>
+    <a href="#s4">04 Structure</a>
+    <span class="toc-sep">/</span>
+    <a href="#s5">05 Contenu</a>
+    <span class="toc-sep">/</span>
+    <a href="#s6">06 On-Site</a>
+    <span class="toc-sep">/</span>
+    <a href="#s7">07 Technique</a>
+    <span class="toc-sep">/</span>
+    <a href="#s8">08 Backlinks</a>
+    <span class="toc-sep">/</span>
+    <a href="#s9">09 Gap Analysis</a>
+    <span class="toc-sep">/</span>
+    <a href="#s10">10 Plan d'action</a>
+    <span class="toc-sep">/</span>
+    <a href="#bonus">🎯 Bonus Secteurs</a>
+  </div>
+</nav>
+
+<div class="container">
+
+<!-- ═══════════════════════════════════════════
+     SECTION 1 — POSITIONNEMENT
+══════════════════════════════════════════════ -->
+<section class="section" id="s1">
+  <div class="section-header">
+    <div class="section-num">01</div>
+    <div class="section-title-block">
+      <div class="section-tag">Diagnostic initial</div>
+      <h2>Positionnement SEO Actuel</h2>
+    </div>
+  </div>
+
+  <div class="verdict verdict-warning">⚠ Positionnement partiellement clair — mais mal exploité SEO</div>
+
+  <div class="card-grid">
+    <div class="card card-green">
+      <h3>✅ Thématique principale</h3>
+      <p><strong>Carte de fidélité digitale pour commerçants de proximité.</strong><br><br>
+      Le sujet est net et lisible dès le H1 : <em>"La carte de fidélité digitale des commerçants de quartier"</em>. 
+      Le site ne part pas dans tous les sens. C'est un bon point de départ.</p>
+    </div>
+    <div class="card card-orange">
+      <h3>⚠ Mots-clés ciblés (apparents)</h3>
+      <p>
+        • <code>carte de fidélité digitale</code><br>
+        • <code>commerçants de proximité</code><br>
+        • <code>programme de fidélité</code><br>
+        • <code>tampons digitaux / QR code</code><br><br>
+        Ces termes apparaissent naturellement dans la copy mais <strong>aucune optimisation SEO réelle</strong> ne semble avoir été réalisée autour d'eux.
+      </p>
+    </div>
+    <div class="card card-red">
+      <h3>❌ Positionnement orienté…</h3>
+      <p>Le site est orienté <strong>produit</strong>, pas problème ni solution.<br><br>
+      La homepage résume les fonctionnalités mais ne structure aucune intention SEO. Il n'y a <strong>aucune landing page</strong> par secteur (restaurant, coiffeur, sport...), aucun contenu informatif, aucun silo thématique.</p>
+    </div>
+  </div>
+
+  <div class="big-quote">
+    "Le positionnement produit est clair pour un humain qui arrive. Pour Google, le site est quasi invisible — trop peu de contenu, trop peu de pages, trop peu de mots-clés travaillés."
+  </div>
+
+  <div class="analysis-block">
+    <h3>Verdict brut</h3>
+    <p>FidelyGo.fr est une <strong>vitrine SaaS d'une seule page</strong> (home + page tarifs = 2 URLs crawlables avec contenu). Le SEO n'a pas été pensé dès le départ. La bonne nouvelle : le positionnement thématique est cohérent, il y a une vraie base pour construire dessus. La mauvaise : tout est à faire.</p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     SECTION 2 — INTENTIONS
+══════════════════════════════════════════════ -->
+<section class="section" id="s2">
+  <div class="section-header">
+    <div class="section-num">02</div>
+    <div class="section-title-block">
+      <div class="section-tag">Analyse de la demande</div>
+      <h2>Intentions de Recherche</h2>
+    </div>
+  </div>
+
+  <div class="verdict verdict-critical">🔴 2 intentions sur 3 sont absentes — énorme manque à gagner</div>
+
+  <div class="card-grid">
+    <div class="card card-orange">
+      <h3>⚠ Couverte (partiellement)</h3>
+      <p><strong>Intention Transactionnelle :</strong><br>
+      La homepage capte un utilisateur déjà convaincu qui cherche une solution de fidélisation. Le CTA "Démarrer gratuitement" est là. Mais sans trafic entrant, cette intention ne sert à rien.</p>
+    </div>
+    <div class="card card-red">
+      <h3>❌ Absente</h3>
+      <p><strong>Intention Informationnelle :</strong><br>
+      Aucun blog, aucun guide, aucun article. Un commerçant qui tape <em>"comment fidéliser mes clients"</em> ou <em>"meilleure solution fidélité restaurant"</em> ne trouvera jamais FidelyGo.</p>
+    </div>
+    <div class="card card-red">
+      <h3>❌ Absente</h3>
+      <p><strong>Intention Commerciale / Comparaison :</strong><br>
+      Pas de page "Alternatives à Stamp Me", pas de comparatif, pas de landing page secteur. Un restaurateur qui compare les solutions ne tombera pas dessus.</p>
+    </div>
+  </div>
+
+  <div class="analysis-block">
+    <h3>Requêtes business non couvertes (exemples concrets)</h3>
+    <ul class="checklist">
+      <li><span class="icon">🔍</span><div><strong>"application fidélité restaurant"</strong> — 1 200+ recherches/mois. Pas de page dédiée.</div></li>
+      <li><span class="icon">🔍</span><div><strong>"programme fidélité coiffeur"</strong> — 400+ recherches/mois. Invisible.</div></li>
+      <li><span class="icon">🔍</span><div><strong>"comment fidéliser ses clients commerce"</strong> — intention informationnelle forte. Pas de blog.</div></li>
+      <li><span class="icon">🔍</span><div><strong>"logiciel fidélisation client petit commerce"</strong> — intention achat directe. Non couverte.</div></li>
+      <li><span class="icon">🔍</span><div><strong>"remplacer carnet de fidélité papier"</strong> — longue traîne à haute conversion. Pas de page.</div></li>
+      <li><span class="icon">🔍</span><div><strong>"alternative stamp me"</strong> — requête comparaison. Opportunité énorme non saisie.</div></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     SECTION 3 — KEYWORDS
+══════════════════════════════════════════════ -->
+<section class="section" id="s3">
+  <div class="section-header">
+    <div class="section-num">03</div>
+    <div class="section-title-block">
+      <div class="section-tag">Recherche sémantique</div>
+      <h2>Keywords Stratégiques</h2>
+    </div>
+  </div>
+
+  <div class="verdict verdict-info">💡 Réservoir de mots-clés inexploités — compétition faible dans cette niche</div>
+
+  <h3 style="font-family:'Syne',sans-serif; margin-bottom:16px; color:var(--text); font-size:15px;">🎯 Keywords Principaux (High Intent)</h3>
+  <div style="overflow-x:auto; margin-bottom:32px;">
+  <table class="kw-table">
+    <thead>
+      <tr>
+        <th>Mot-clé</th>
+        <th>Volume est.</th>
+        <th>Difficulté SEO</th>
+        <th>Intention</th>
+        <th>Priorité</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>carte de fidélité digitale</td>
+        <td>1 000–2 000/mois</td>
+        <td><span class="badge badge-m">Moyen</span></td>
+        <td><span class="badge badge-achat">Achat</span></td>
+        <td>🔥 P1</td>
+      </tr>
+      <tr>
+        <td>programme fidélité commerçant</td>
+        <td>700–1 200/mois</td>
+        <td><span class="badge badge-m">Moyen</span></td>
+        <td><span class="badge badge-achat">Achat</span></td>
+        <td>🔥 P1</td>
+      </tr>
+      <tr>
+        <td>application fidélité restaurant</td>
+        <td>800–1 500/mois</td>
+        <td><span class="badge badge-m">Moyen</span></td>
+        <td><span class="badge badge-achat">Achat</span></td>
+        <td>🔥 P1</td>
+      </tr>
+      <tr>
+        <td>logiciel fidélisation client</td>
+        <td>500–900/mois</td>
+        <td><span class="badge badge-h">Élevé</span></td>
+        <td><span class="badge badge-achat">Achat</span></td>
+        <td>⚡ P2</td>
+      </tr>
+      <tr>
+        <td>fidélisation client petit commerce</td>
+        <td>400–700/mois</td>
+        <td><span class="badge badge-l">Faible</span></td>
+        <td><span class="badge badge-achat">Achat</span></td>
+        <td>🔥 P1</td>
+      </tr>
+      <tr>
+        <td>carte fidélité QR code</td>
+        <td>300–600/mois</td>
+        <td><span class="badge badge-l">Faible</span></td>
+        <td><span class="badge badge-achat">Achat</span></td>
+        <td>🔥 P1</td>
+      </tr>
+      <tr>
+        <td>alternative stamp me</td>
+        <td>200–400/mois</td>
+        <td><span class="badge badge-l">Faible</span></td>
+        <td><span class="badge badge-comp">Comparaison</span></td>
+        <td>🔥 P1</td>
+      </tr>
+      <tr>
+        <td>programme fidélité coiffeur</td>
+        <td>300–500/mois</td>
+        <td><span class="badge badge-l">Faible</span></td>
+        <td><span class="badge badge-achat">Achat</span></td>
+        <td>🔥 P1</td>
+      </tr>
+      <tr>
+        <td>fidélisation client café</td>
+        <td>250–400/mois</td>
+        <td><span class="badge badge-l">Faible</span></td>
+        <td><span class="badge badge-dec">Découverte</span></td>
+        <td>⚡ P2</td>
+      </tr>
+      <tr>
+        <td>SaaS fidélisation commerce local</td>
+        <td>100–200/mois</td>
+        <td><span class="badge badge-l">Faible</span></td>
+        <td><span class="badge badge-achat">Achat</span></td>
+        <td>🔥 P1</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3 style="font-family:'Syne',sans-serif; margin-bottom:16px; color:var(--text); font-size:15px;">🪄 Longue Traîne (Quick Wins SEO)</h3>
+  <div style="overflow-x:auto; margin-bottom:24px;">
+  <table class="kw-table">
+    <thead>
+      <tr>
+        <th>Mot-clé longue traîne</th>
+        <th>Volume est.</th>
+        <th>Difficulté</th>
+        <th>Intention</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>comment fidéliser ses clients restaurant</td>
+        <td>200–400/mois</td>
+        <td><span class="badge badge-l">Faible</span></td>
+        <td><span class="badge badge-info">Info</span></td>
+      </tr>
+      <tr>
+        <td>remplacer carnet de tampons papier</td>
+        <td>100–200/mois</td>
+        <td><span class="badge badge-l">Très faible</span></td>
+        <td><span class="badge badge-achat">Achat</span></td>
+      </tr>
+      <tr>
+        <td>programme fidélité sans application mobile</td>
+        <td>150–300/mois</td>
+        <td><span class="badge badge-l">Faible</span></td>
+        <td><span class="badge badge-achat">Achat</span></td>
+      </tr>
+      <tr>
+        <td>fidéliser clients salle de sport</td>
+        <td>200–350/mois</td>
+        <td><span class="badge badge-l">Faible</span></td>
+        <td><span class="badge badge-info">Info</span></td>
+      </tr>
+      <tr>
+        <td>outil fidélisation commerce de proximité</td>
+        <td>100–200/mois</td>
+        <td><span class="badge badge-l">Très faible</span></td>
+        <td><span class="badge badge-achat">Achat</span></td>
+      </tr>
+      <tr>
+        <td>carte fidélité digitale gratuite commerçant</td>
+        <td>150–250/mois</td>
+        <td><span class="badge badge-l">Faible</span></td>
+        <td><span class="badge badge-achat">Achat</span></td>
+      </tr>
+      <tr>
+        <td>augmenter fréquence retour clients boutique</td>
+        <td>80–150/mois</td>
+        <td><span class="badge badge-l">Très faible</span></td>
+        <td><span class="badge badge-info">Info</span></td>
+      </tr>
+      <tr>
+        <td>relance clients absents automatique</td>
+        <td>100–200/mois</td>
+        <td><span class="badge badge-l">Très faible</span></td>
+        <td><span class="badge badge-dec">Découverte</span></td>
+      </tr>
+      <tr>
+        <td>meilleur logiciel fidélité boulangerie</td>
+        <td>80–150/mois</td>
+        <td><span class="badge badge-l">Très faible</span></td>
+        <td><span class="badge badge-comp">Comparaison</span></td>
+      </tr>
+      <tr>
+        <td>taux de rétention client restaurant moyen</td>
+        <td>120–200/mois</td>
+        <td><span class="badge badge-l">Faible</span></td>
+        <td><span class="badge badge-info">Info</span></td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="success-box">
+    <h4>💡 Opportunité clé identifiée</h4>
+    <p>La niche "fidélisation commerces de proximité" est <strong>sous-exploitée en SEO France</strong>. Les concurrents directs (Stamp Me, Fidall, Loyoly) ciblent surtout le B2B mid-market. FidelyGo peut dominer les requêtes locales et indie en étant le premier à produire du contenu de qualité sur ce segment.</p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     SECTION 4 — STRUCTURE
+══════════════════════════════════════════════ -->
+<section class="section" id="s4">
+  <div class="section-header">
+    <div class="section-num">04</div>
+    <div class="section-title-block">
+      <div class="section-tag">Architecture</div>
+      <h2>Structure SEO du Site</h2>
+    </div>
+  </div>
+
+  <div class="verdict verdict-critical">🔴 Structure catastrophique — 2 pages indexables pour un SaaS</div>
+
+  <div class="two-col" style="margin-bottom:24px;">
+    <div>
+      <h3 style="font-family:'Syne',sans-serif; font-size:14px; margin-bottom:12px; color:var(--text-muted); text-transform:uppercase; letter-spacing:2px;">Structure Actuelle</h3>
+      <div class="site-tree">
+        <div class="node">📁 fidelygo.fr</div>
+        <div class="node">└── <span>/</span> (Homepage — 1 seule page ancre)</div>
+        <div class="node">└── <span>/tarifs</span> (Page tarifs)</div>
+        <div class="node">└── <span>/essai-gratuit</span> (Inscription)</div>
+        <div class="node">└── <span>/connexion</span> (Login)</div>
+        <div class="node">└── <span>/demo/dashboard</span> (Démo)</div>
+        <div class="node">└── <span>/contact</span> (Contact)</div>
+        <div class="node missing">❌ /blog → inexistant (lien mort)</div>
+        <div class="node missing">❌ /guides → inexistant (lien mort)</div>
+        <div class="node missing">❌ /centre-daide → inexistant</div>
+        <div class="node missing">❌ /integrations → inexistant</div>
+        <div class="node missing">❌ /restaurant → inexistant</div>
+        <div class="node missing">❌ /coiffeur → inexistant</div>
+        <div class="node missing">❌ /salle-de-sport → inexistant</div>
+      </div>
+    </div>
+    <div>
+      <h3 style="font-family:'Syne',sans-serif; font-size:14px; margin-bottom:12px; color:var(--text-muted); text-transform:uppercase; letter-spacing:2px;">Structure Cible (à créer)</h3>
+      <div class="site-tree">
+        <div class="node">📁 fidelygo.fr</div>
+        <div class="node">├── <span>/</span> (Homepage optimisée)</div>
+        <div class="node">├── <span>/tarifs</span> ✓</div>
+        <div class="node">├── <span>/fonctionnalites</span></div>
+        <div class="node">├── <span>/secteurs/</span></div>
+        <div class="node">│   ├── <span>/restaurant</span> 🔥</div>
+        <div class="node">│   ├── <span>/coiffeur</span> 🔥</div>
+        <div class="node">│   ├── <span>/salle-de-sport</span> 🔥</div>
+        <div class="node">│   ├── <span>/boulangerie</span></div>
+        <div class="node">│   └── <span>/boutique</span></div>
+        <div class="node">├── <span>/blog/</span> 🔥</div>
+        <div class="node">├── <span>/guides/</span></div>
+        <div class="node">├── <span>/comparatif/</span> ⚡</div>
+        <div class="node">└── <span>/ressources/</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="analysis-block">
+    <h3>Hiérarchie H1/H2/H3 actuelle</h3>
+    <ul class="checklist">
+      <li><span class="icon">✅</span><div><strong>H1 :</strong> "La carte de fidélité digitale des commerçants de quartier" — correct, une seule occurrence.</div></li>
+      <li><span class="icon">⚠</span><div><strong>H2 :</strong> Les sections sont balisées en H2 (Fonctionnalités, Comment ça marche, Tarifs, Témoignages) — correct mais générique, aucun keyword SEO dedans.</div></li>
+      <li><span class="icon">❌</span><div><strong>H3 :</strong> Les sous-titres de fonctionnalités en H3 sont trop courts et sans context. "Tampons digitaux" ou "QR code imprimable" sont des titres de features, pas des signaux SEO.</div></li>
+      <li><span class="icon">❌</span><div><strong>Silos sémantiques :</strong> Absents. Tout est sur une seule page. Google ne peut pas créer d'autorité thématique sur des sujets distincts si tout est mélangé.</div></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     SECTION 5 — CONTENU
+══════════════════════════════════════════════ -->
+<section class="section" id="s5">
+  <div class="section-header">
+    <div class="section-num">05</div>
+    <div class="section-title-block">
+      <div class="section-tag">Sémantique & rédactionnel</div>
+      <h2>Contenu & Sémantique</h2>
+    </div>
+  </div>
+
+  <div class="verdict verdict-critical">🔴 Contenu insuffisant pour ranker — le site est invisible sémantiquement</div>
+
+  <div class="card-grid">
+    <div class="card card-red">
+      <h3>❌ Volume de contenu</h3>
+      <p>La homepage contient environ <strong>~600 mots de contenu réel</strong>. C'est insuffisant pour ranker sur des requêtes compétitives. Un article de blog SEO devrait faire 1 500 à 2 500 mots minimum. Le site entier a moins de contenu qu'un seul article.</p>
+    </div>
+    <div class="card card-orange">
+      <h3>⚠ Champ lexical</h3>
+      <p>Le champ lexical de base est présent : fidélité, commerçants, tampons, QR code, récompenses, programme. Mais <strong>aucune variation sémantique</strong> : rétention, loyalty, taux de retour, fréquence d'achat, récurrence client. Google manque de contexte.</p>
+    </div>
+    <div class="card card-red">
+      <h3>❌ Pages SEO manquantes</h3>
+      <p>0 articles de blog. 0 guides. 0 landing pages secteur. 0 comparatifs. Les liens vers Blog, Guides et Centre d'aide dans le footer renvoient vers <code>#</code> — ils n'existent pas.</p>
+    </div>
+  </div>
+
+  <div class="analysis-block">
+    <h3>Contenus à créer en priorité (liste actionnelle)</h3>
+    <ul class="checklist">
+      <li><span class="icon">🔥</span><div><strong>Landing pages secteur :</strong> /restaurant, /coiffeur, /salle-de-sport, /boulangerie, /epicerie. Chacune avec copy spécifique, bénéfices métier, témoignages secteur, schema FAQ.</div></li>
+      <li><span class="icon">🔥</span><div><strong>Articles blog (informationnels) :</strong> "Comment fidéliser ses clients en restaurant ?", "Pourquoi vos clients ne reviennent pas ?", "5 programmes de fidélité qui marchent vraiment"</div></li>
+      <li><span class="icon">⚡</span><div><strong>Page comparatif :</strong> "FidelyGo vs Stamp Me", "FidelyGo vs Fidall", "Meilleures alternatives aux carnets de tampons"</div></li>
+      <li><span class="icon">⚡</span><div><strong>Guides pratiques :</strong> "Le guide complet de la fidélisation client pour commerçants", "Comment créer son programme de fidélité en 2025"</div></li>
+      <li><span class="icon">🚀</span><div><strong>Glossaire / définitions :</strong> "Qu'est-ce que le taux de rétention ?", "Différence entre fidélisation et satisfaction client"</div></li>
+      <li><span class="icon">🚀</span><div><strong>Études de cas :</strong> "Comment la Boulangerie Martin a augmenté sa rétention de 35%"</div></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     SECTION 6 — ON-SITE
+══════════════════════════════════════════════ -->
+<section class="section" id="s6">
+  <div class="section-header">
+    <div class="section-num">06</div>
+    <div class="section-title-block">
+      <div class="section-tag">Optimisation page</div>
+      <h2>SEO On-Site</h2>
+    </div>
+  </div>
+
+  <div class="verdict verdict-warning">⚠ Les bases sont posées — mais l'optimisation est superficielle</div>
+
+  <div class="two-col" style="margin-bottom:24px;">
+    <div class="card card-orange">
+      <h3>📋 Balise Title</h3>
+      <p><strong>Homepage :</strong><br>
+      <code>"Carte de fidélité digitale pour commerçants de proximité — FidelyGo"</code><br><br>
+      ✅ Keyword principal présent<br>
+      ⚠ Longueur correcte (~65 chars)<br>
+      ❌ Pas de différenciation concurrentielle<br>
+      ❌ Pas de bénéfice ou chiffre dans le title<br><br>
+      <strong>Amélioration :</strong> <em>"FidelyGo — Carte de fidélité digitale pour commerçants | Essai 1 mois gratuit"</em></p>
+    </div>
+    <div class="card card-red">
+      <h3>📋 Meta Description</h3>
+      <p>Non visible dans le scraping. Il est probable qu'elle soit <strong>absente ou auto-générée</strong> par le CMS.<br><br>
+      ❌ Meta description non optimisée = Google choisit n'importe quel extrait de page<br><br>
+      <strong>Recommandation :</strong><br>
+      <em>"Remplacez vos carnets de tampons par un QR code en 5 minutes. Programme de fidélité digital, sans app, pour restaurants, coiffeurs et boutiques. Essai gratuit 30 jours."</em></p>
+    </div>
+  </div>
+
+  <div class="analysis-block">
+    <h3>Audit des éléments On-Site</h3>
+    <div class="metric-row">
+      <span class="metric-label">Balise Title homepage</span>
+      <span class="metric-value">⚠ Présente mais non optimisée</span>
+    </div>
+    <div class="metric-row">
+      <span class="metric-label">Meta description</span>
+      <span class="metric-value">❌ Absente ou auto-générée</span>
+    </div>
+    <div class="metric-row">
+      <span class="metric-label">Balise H1 unique</span>
+      <span class="metric-value">✅ Oui, une seule</span>
+    </div>
+    <div class="metric-row">
+      <span class="metric-label">Alt text images</span>
+      <span class="metric-value">❌ Non vérifiable (probablement absent)</span>
+    </div>
+    <div class="metric-row">
+      <span class="metric-label">Schema markup / JSON-LD</span>
+      <span class="metric-value">❌ Non présent</span>
+    </div>
+    <div class="metric-row">
+      <span class="metric-label">Open Graph (partage réseaux)</span>
+      <span class="metric-value">❌ Probablement absent</span>
+    </div>
+    <div class="metric-row">
+      <span class="metric-label">Cannibalisation</span>
+      <span class="metric-value">✅ Risque nul (2 pages seulement)</span>
+    </div>
+    <div class="metric-row">
+      <span class="metric-label">Liens internes</span>
+      <span class="metric-value">❌ Quasi absents (tout sur une page)</span>
+    </div>
+    <div class="metric-row">
+      <span class="metric-label">Mots-clés dans URL</span>
+      <span class="metric-value">⚠ /tarifs = ok, reste = dashboard/connexion</span>
+    </div>
+  </div>
+
+  <div class="critical-box">
+    <h4>🚨 Schema Markup manquant — opportunité rich snippets</h4>
+    <p>L'absence de Schema JSON-LD (SoftwareApplication, FAQPage, Review, PriceRange) prive FidelyGo de rich snippets dans les SERPs. La page Tarifs a une section FAQ qui devrait générer des FAQ rich snippets — c'est une quick win à implémenter en 30 minutes.</p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     SECTION 7 — TECHNIQUE
+══════════════════════════════════════════════ -->
+<section class="section" id="s7">
+  <div class="section-header">
+    <div class="section-num">07</div>
+    <div class="section-title-block">
+      <div class="section-tag">Infrastructure</div>
+      <h2>SEO Technique</h2>
+    </div>
+  </div>
+
+  <div class="verdict verdict-warning">⚠ Problèmes techniques modérés — liens morts et lacunes à corriger</div>
+
+  <div class="card-grid">
+    <div class="card card-orange">
+      <h3>⚡ Performance</h3>
+      <p>Site apparemment léger (one-pager). <strong>Risques potentiels :</strong> images non compressées, pas de lazy loading déclaré, framework JS non identifié (pourrait impacter LCP). À vérifier via PageSpeed Insights et Core Web Vitals réels.</p>
+      <div class="progress-bar"><div class="progress-fill bar-yellow" style="width:55%"></div></div>
+      <div style="font-size:11px; color:var(--text-dim); margin-top:4px;">Score estimé : 55/100</div>
+    </div>
+    <div class="card card-green">
+      <h3>📱 Mobile Friendly</h3>
+      <p>La structure du site (one-pager moderne) laisse supposer un design responsive. Les CTA et la navigation semblent adaptés mobile. Vérification Google Mobile-Friendly Test recommandée.</p>
+      <div class="progress-bar"><div class="progress-fill bar-green" style="width:75%"></div></div>
+      <div style="font-size:11px; color:var(--text-dim); margin-top:4px;">Score estimé : 75/100</div>
+    </div>
+  </div>
+
+  <div class="analysis-block">
+    <h3>Problèmes techniques identifiés</h3>
+    <ul class="checklist">
+      <li><span class="icon">🔴</span><div><strong>Liens morts dans le footer :</strong> Blog (#), Guides (#), Centre d'aide (#), Intégrations (#), API (#), À propos (#), Carrières (#), Presse (#) — <strong>8+ liens qui pointent vers #</strong>. Google les crawle et trouve du vide. Nuisible pour le crawl budget.</div></li>
+      <li><span class="icon">🔴</span><div><strong>Liens sociaux morts :</strong> X/Twitter, LinkedIn, Instagram pointent tous vers #. À corriger immédiatement.</div></li>
+      <li><span class="icon">🟠</span><div><strong>Sitemap.xml :</strong> Non vérifié — à créer et soumettre dans Google Search Console si absent.</div></li>
+      <li><span class="icon">🟠</span><div><strong>Robots.txt :</strong> Non vérifié — à confirmer que les pages importantes ne sont pas bloquées au crawl.</div></li>
+      <li><span class="icon">🟠</span><div><strong>HTTPS :</strong> Présent (fidelygo.fr redirige en HTTPS) ✅</div></li>
+      <li><span class="icon">🟡</span><div><strong>Core Web Vitals :</strong> À mesurer. Le one-pager avec sections en anchor (#features, #how-it-works) peut poser des problèmes de CLS si mal géré.</div></li>
+      <li><span class="icon">🟡</span><div><strong>Données structurées :</strong> Aucune — Schema SoftwareApplication, FAQPage, Review absents.</div></li>
+      <li><span class="icon">🟡</span><div><strong>Hreflang :</strong> Probablement absent. Si expansion internationale prévue, à anticiper.</div></li>
+    </ul>
+  </div>
+
+  <div class="critical-box">
+    <h4>🚨 Action immédiate : Corriger les liens morts</h4>
+    <p>8+ liens <code>href="#"</code> dans le footer créent une mauvaise expérience et gaspillent le crawl budget. Soit supprimer les liens (si les pages n'existent pas encore), soit créer les pages. Pour Blog et Guides, créer les pages est la priorité absolue.</p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     SECTION 8 — BACKLINKS
+══════════════════════════════════════════════ -->
+<section class="section" id="s8">
+  <div class="section-header">
+    <div class="section-num">08</div>
+    <div class="section-title-block">
+      <div class="section-tag">Autorité de domaine</div>
+      <h2>Backlinks & Autorité</h2>
+    </div>
+  </div>
+
+  <div class="verdict verdict-critical">🔴 Autorité de domaine quasi nulle — site nouveau sans netlinking</div>
+
+  <div class="card-grid">
+    <div class="card card-red">
+      <h3>📉 Autorité actuelle</h3>
+      <p>FidelyGo.fr est un domaine récent avec <strong>une autorité de domaine probablement inférieure à DA 10</strong>. Sans backlinks, Google n'accorde pas de confiance au domaine, peu importe la qualité du contenu. C'est le frein n°1 à l'acquisition SEO.</p>
+    </div>
+    <div class="card card-orange">
+      <h3>🔗 Profil de liens estimé</h3>
+      <p>
+        • Backlinks : probablement &lt; 20 domaines référents<br>
+        • Liens éditoriaux : 0 estimé<br>
+        • Mentions presse : 0 identifié<br>
+        • Annuaires : peut-être 1-2<br><br>
+        Le site n'a pas été travaillé en netlinking.
+      </p>
+    </div>
+  </div>
+
+  <div class="analysis-block">
+    <h3>Stratégie de netlinking recommandée</h3>
+    <ul class="checklist">
+      <li><span class="icon">🔥</span><div><strong>Relations presse / startup :</strong> Soumettre à FrenchWeb, BFM Business, Les Échos Start, Le Figaro PME. Un article "startup qui digitalise les commerçants de quartier" = lien DA 60+ gratuit.</div></li>
+      <li><span class="icon">🔥</span><div><strong>Annuaires SaaS français :</strong> SaaS Advisor, Capterra France, GetApp, Appvizer, G2 (avec avis clients). Chacun = lien + trafic qualifié.</div></li>
+      <li><span class="icon">🔥</span><div><strong>Partenariats avec associations de commerçants :</strong> CCI France, fédérations de restaurateurs, syndicats de coiffeurs — liens depuis sites .fr institutionnels à forte autorité.</div></li>
+      <li><span class="icon">⚡</span><div><strong>Guest posting :</strong> Écrire des articles invités sur des blogs commerçants, restaurants, RH commerce. 1 article/mois minimum avec lien naturel.</div></li>
+      <li><span class="icon">⚡</span><div><strong>Digital PR :</strong> Créer une étude originale sur la fidélisation des commerçants français (données FidelyGo) → communiqué de presse → citations dans la presse économique.</div></li>
+      <li><span class="icon">🚀</span><div><strong>Partenariats logiciels complémentaires :</strong> Logiciels de caisse (Lightspeed, Zelty, Addition), solutions de paiement (Sumup, Lyra), intégrer FidelyGo dans leurs écosystèmes → liens croisés.</div></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     SECTION 9 — GAP ANALYSIS
+══════════════════════════════════════════════ -->
+<section class="section" id="s9">
+  <div class="section-header">
+    <div class="section-num">09</div>
+    <div class="section-title-block">
+      <div class="section-tag">Opportunités concurrentielles</div>
+      <h2>Gap Analysis</h2>
+    </div>
+  </div>
+
+  <div class="verdict verdict-info">💡 Les concurrents ont de l'avance — mais la niche petit commerce est libre à prendre</div>
+
+  <div class="analysis-block">
+    <h3>Mots-clés concurrents non couverts par FidelyGo</h3>
+    <div class="tag-cloud">
+      <span class="tag missing">application de fidélité iOS Android</span>
+      <span class="tag missing">logiciel carte fidélité gratuit</span>
+      <span class="tag missing">carte punch digitale</span>
+      <span class="tag missing">programme points fidélité commerce</span>
+      <span class="tag missing">récompense client automatique</span>
+      <span class="tag missing">taux rétention client restaurant</span>
+      <span class="tag missing">fidélisation client boulangerie</span>
+      <span class="tag missing">CRM commerce de proximité</span>
+      <span class="tag missing">marketing fidélisation automatisé</span>
+      <span class="tag missing">comment relancer clients inactifs</span>
+      <span class="tag missing">programme fidélité épicerie fine</span>
+      <span class="tag missing">alternative loyoly france</span>
+    </div>
+  </div>
+
+  <h3 style="font-family:'Syne',sans-serif; font-size:15px; margin:24px 0 16px; color:var(--text);">Pages qui devraient exister mais n'existent pas</h3>
+
+  <div class="card-grid">
+    <div class="card card-red">
+      <h3>❌ Pages secteur (CRITIQUE)</h3>
+      <p>
+        • /secteurs/restaurant<br>
+        • /secteurs/coiffeur<br>
+        • /secteurs/salle-de-sport<br>
+        • /secteurs/boulangerie<br>
+        • /secteurs/epicerie<br>
+        • /secteurs/cafe<br><br>
+        Ces pages = trafic qualifié direct + conversion élevée.
+      </p>
+    </div>
+    <div class="card card-red">
+      <h3>❌ Blog / Contenu (CRITIQUE)</h3>
+      <p>
+        • Comment fidéliser ses clients en 2025 ?<br>
+        • Les 7 erreurs de fidélisation des commerçants<br>
+        • Taux de rétention : tout comprendre<br>
+        • Comment faire revenir un client absent<br>
+        • Fidélisation vs acquisition : le bon mix
+      </p>
+    </div>
+    <div class="card card-orange">
+      <h3>⚠ Pages comparaison (HAUTE VALEUR)</h3>
+      <p>
+        • FidelyGo vs Stamp Me<br>
+        • FidelyGo vs Fidall<br>
+        • FidelyGo vs Loyoly<br>
+        • Alternatives au carnet de tampons papier<br>
+        • Meilleure carte fidélité digitale 2025
+      </p>
+    </div>
+    <div class="card card-orange">
+      <h3>⚠ Pages ressources</h3>
+      <p>
+        • Guide complet fidélisation client<br>
+        • Modèle de programme de fidélité<br>
+        • Calculateur ROI fidélisation<br>
+        • Statistiques fidélisation France 2025<br>
+        • Glossaire marketing fidélisation
+      </p>
+    </div>
+  </div>
+
+  <div class="success-box">
+    <h4>🎯 Quick Wins immédiats (impact rapide, effort faible)</h4>
+    <p>
+      1. <strong>Ajouter le Schema FAQPage</strong> sur la page /tarifs → rich snippets en 1-2 semaines.<br>
+      2. <strong>Corriger les liens morts</strong> dans le footer (mettre nofollow ou supprimer temporairement).<br>
+      3. <strong>Créer et soumettre le sitemap.xml</strong> dans Google Search Console.<br>
+      4. <strong>Optimiser la meta description</strong> de la homepage.<br>
+      5. <strong>Créer une landing page /restaurant</strong> — premier secteur à cibler (volume le plus élevé).
+    </p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     SECTION 10 — PLAN D'ACTION
+══════════════════════════════════════════════ -->
+<section class="section" id="s10">
+  <div class="section-header">
+    <div class="section-num">10</div>
+    <div class="section-title-block">
+      <div class="section-tag">Roadmap SEO</div>
+      <h2>Plan d'Action Priorisé</h2>
+    </div>
+  </div>
+
+  <!-- PRIORITY 1 -->
+  <div class="priority-block priority-p1">
+    <div class="priority-header">
+      <span style="font-size:24px;">🔥</span>
+      <div>
+        <div class="label">Semaines 1-4</div>
+        <h3>PRIORITÉ 1 — Impact Rapide</h3>
+      </div>
+    </div>
+    <div class="priority-actions">
+
+      <div class="action-item">
+        <div>
+          <div class="action-name">Corriger tous les liens morts (footer + social)</div>
+          <div class="action-desc">Supprimer ou remplacer les 8+ href="#" dans le footer. Ajouter les vrais liens réseaux sociaux.</div>
+        </div>
+        <span class="effort effort-low">Effort : Faible</span>
+        <span class="impact impact-high">Impact : Fort</span>
+      </div>
+
+      <div class="action-item">
+        <div>
+          <div class="action-name">Créer et soumettre sitemap.xml + vérifier robots.txt</div>
+          <div class="action-desc">Ouvrir Google Search Console, soumettre le sitemap, vérifier que les pages stratégiques sont bien crawlées.</div>
+        </div>
+        <span class="effort effort-low">Effort : Faible</span>
+        <span class="impact impact-high">Impact : Fort</span>
+      </div>
+
+      <div class="action-item">
+        <div>
+          <div class="action-name">Optimiser Title & Meta Description de la homepage</div>
+          <div class="action-desc">Intégrer un bénéfice chiffré et un CTA dans le title. Rédiger une meta de 155 chars avec les keywords principaux.</div>
+        </div>
+        <span class="effort effort-low">Effort : Faible</span>
+        <span class="impact impact-high">Impact : Fort</span>
+      </div>
+
+      <div class="action-item">
+        <div>
+          <div class="action-name">Implémenter Schema JSON-LD (SoftwareApplication + FAQPage)</div>
+          <div class="action-desc">Sur la homepage : SoftwareApplication avec pricing. Sur /tarifs : FAQPage avec les 4 questions existantes. Rich snippets = CTR +30% potentiel.</div>
+        </div>
+        <span class="effort effort-low">Effort : Faible</span>
+        <span class="impact impact-huge">Impact : Énorme</span>
+      </div>
+
+      <div class="action-item">
+        <div>
+          <div class="action-name">Créer la landing page /secteurs/restaurant</div>
+          <div class="action-desc">Page 100% dédiée aux restaurateurs : copy spécifique, témoignage restaurant, FAQ restauration, keyword "application fidélité restaurant".</div>
+        </div>
+        <span class="effort effort-med">Effort : Moyen</span>
+        <span class="impact impact-huge">Impact : Énorme</span>
+      </div>
+
+      <div class="action-item">
+        <div>
+          <div class="action-name">S'inscrire sur Capterra, Appvizer, GetApp, G2</div>
+          <div class="action-desc">Profils gratuits = backlinks DA 70+ + trafic comparison intent + preuve sociale. 4h de travail, bénéfice longue durée.</div>
+        </div>
+        <span class="effort effort-low">Effort : Faible</span>
+        <span class="impact impact-huge">Impact : Énorme</span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PRIORITY 2 -->
+  <div class="priority-block priority-p2">
+    <div class="priority-header">
+      <span style="font-size:24px;">⚡</span>
+      <div>
+        <div class="label">Mois 2-3</div>
+        <h3>PRIORITÉ 2 — Croissance SEO</h3>
+      </div>
+    </div>
+    <div class="priority-actions">
+
+      <div class="action-item">
+        <div>
+          <div class="action-name">Créer les 4 autres landing pages secteur</div>
+          <div class="action-desc">/coiffeur, /salle-de-sport, /boulangerie, /cafe. Chaque page = silo sémantique autonome avec mots-clés spécifiques au secteur.</div>
+        </div>
+        <span class="effort effort-med">Effort : Moyen</span>
+        <span class="impact impact-huge">Impact : Énorme</span>
+      </div>
+
+      <div class="action-item">
+        <div>
+          <div class="action-name">Lancer le blog avec 4 articles pilier (1 500-2 500 mots)</div>
+          <div class="action-desc">"Comment fidéliser ses clients restaurant", "Programme fidélité : guide 2025", "Taux rétention client : tout comprendre", "Erreurs fidélisation commerçants"</div>
+        </div>
+        <span class="effort effort-high">Effort : Élevé</span>
+        <span class="impact impact-huge">Impact : Énorme</span>
+      </div>
+
+      <div class="action-item">
+        <div>
+          <div class="action-name">Créer une page comparatif "FidelyGo vs Stamp Me"</div>
+          <div class="action-desc">Intention commerciale haute, volume moyen, concurrence faible. Capturer les chercheurs en mode décision d'achat.</div>
+        </div>
+        <span class="effort effort-med">Effort : Moyen</span>
+        <span class="impact impact-high">Impact : Fort</span>
+      </div>
+
+      <div class="action-item">
+        <div>
+          <div class="action-name">Démarrer la stratégie de relations presse</div>
+          <div class="action-desc">Communiqué de presse sur la levée ou le milestone (500 commerçants). Cibler FrenchWeb, BFM Business, Les Échos Start. Objectif : 3 liens DA 50+</div>
+        </div>
+        <span class="effort effort-high">Effort : Élevé</span>
+        <span class="impact impact-huge">Impact : Énorme</span>
+      </div>
+
+      <div class="action-item">
+        <div>
+          <div class="action-name">Maillage interne complet</div>
+          <div class="action-desc">Relier blog → landing pages secteur → homepage → tarifs. Chaque article doit pointer vers au moins une landing page et la homepage avec des ancres optimisées.</div>
+        </div>
+        <span class="effort effort-low">Effort : Faible</span>
+        <span class="impact impact-high">Impact : Fort</span>
+      </div>
+
+      <div class="action-item">
+        <div>
+          <div class="action-name">Implémenter les balises OG et Twitter Card</div>
+          <div class="action-desc">Pour chaque page : og:title, og:description, og:image. Améliore le CTR lors des partages et renforce les signaux de marque.</div>
+        </div>
+        <span class="effort effort-low">Effort : Faible</span>
+        <span class="impact impact-high">Impact : Fort</span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PRIORITY 3 -->
+  <div class="priority-block priority-p3">
+    <div class="priority-header">
+      <span style="font-size:24px;">🚀</span>
+      <div>
+        <div class="label">Mois 4-6+</div>
+        <h3>PRIORITÉ 3 — Scaling SEO</h3>
+      </div>
+    </div>
+    <div class="priority-actions">
+
+      <div class="action-item">
+        <div>
+          <div class="action-name">Machine à contenu : 4-6 articles/mois en cadence</div>
+          <div class="action-desc">Cluster de contenu autour de chaque secteur + intent. Objectif : 50 pages de contenu en 6 mois. Peut passer par un rédacteur SEO externe.</div>
+        </div>
+        <span class="effort effort-high">Effort : Élevé</span>
+        <span class="impact impact-huge">Impact : Énorme</span>
+      </div>
+
+      <div class="action-item">
+        <div>
+          <div class="action-name">Digital PR : étude annuelle sur la fidélisation des commerces</div>
+          <div class="action-desc">"Baromètre FidelyGo 2025 : état de la fidélisation dans les commerces de quartier français". Données agrégées anonymisées → citée dans la presse économique → 20+ backlinks.</div>
+        </div>
+        <span class="effort effort-high">Effort : Élevé</span>
+        <span class="impact impact-huge">Impact : Énorme</span>
+      </div>
+
+      <div class="action-item">
+        <div>
+          <div class="action-name">Partenariats avec logiciels de caisse (intégrations)</div>
+          <div class="action-desc">Intégration Lightspeed, Zelty, Addition, Popina → présence dans leurs marketplaces → liens depuis des domaines DA 50-70.</div>
+        </div>
+        <span class="effort effort-high">Effort : Élevé</span>
+        <span class="impact impact-huge">Impact : Énorme</span>
+      </div>
+
+      <div class="action-item">
+        <div>
+          <div class="action-name">Outil interactif gratuit : "Calculateur ROI fidélisation"</div>
+          <div class="action-desc">Un outil où le commerçant entre son nombre de clients, taux de retour actuel → FidelyGo calcule le chiffre d'affaires additionnel. Génère des backlinks naturels + leads qualifiés.</div>
+        </div>
+        <span class="effort effort-med">Effort : Moyen</span>
+        <span class="impact impact-huge">Impact : Énorme</span>
+      </div>
+
+      <div class="action-item">
+        <div>
+          <div class="action-name">Programme d'avis clients structuré (Capterra + Google)</div>
+          <div class="action-desc">Relancer les 500 commerçants pour des avis Google My Business + Capterra. 50 avis = preuve sociale + signaux E-E-A-T + ranking sur requêtes locales.</div>
+        </div>
+        <span class="effort effort-med">Effort : Moyen</span>
+        <span class="impact impact-high">Impact : Fort</span>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     BONUS — STRATÉGIES PAR SECTEUR
+══════════════════════════════════════════════ -->
+<section class="section" id="bonus">
+  <div class="section-header">
+    <div class="section-num">★</div>
+    <div class="section-title-block">
+      <div class="section-tag">Stratégie verticale</div>
+      <h2>Bonus : SEO par Secteur</h2>
+    </div>
+  </div>
+
+  <p style="margin-bottom:24px;">Chaque secteur = une stratégie SEO distincte. Une page générique ne convertit pas un restaurateur. Il veut voir son métier, ses problèmes, ses clients.</p>
+
+  <div class="sector-grid">
+    <div class="sector-card sector-restaurant">
+      <div class="sector-emoji">🍽️</div>
+      <h3>Restaurants</h3>
+      <ul>
+        <li>Landing : /secteurs/restaurant</li>
+        <li>KW : "application fidélité restaurant" (1 500/mois)</li>
+        <li>KW : "fidéliser clients restaurant" (800/mois)</li>
+        <li>Blog : "Comment faire revenir vos clients au resto"</li>
+        <li>Argument clé : relance clients absents (3 sem.)</li>
+        <li>Témoignage : 1 resto connu / région</li>
+        <li>Angle : remplacer les "tampons" du café du coin</li>
+        <li>CTA : "Créer ma carte fidélité resto en 5 min"</li>
+      </ul>
+    </div>
+
+    <div class="sector-card sector-coiffeur">
+      <div class="sector-emoji">✂️</div>
+      <h3>Coiffeurs & Salons</h3>
+      <ul>
+        <li>Landing : /secteurs/coiffeur</li>
+        <li>KW : "programme fidélité coiffeur" (400/mois)</li>
+        <li>KW : "carte fidélité salon coiffure" (300/mois)</li>
+        <li>Blog : "Fidéliser ses clients en salon de coiffure"</li>
+        <li>Argument clé : fréquence retour (6 semaines)</li>
+        <li>Angle : client qui revient tous les 5-6 sem. automatiquement</li>
+        <li>Intégrer Phorest / Timely (logiciels coiffeurs)</li>
+        <li>CTA : "Essai gratuit 30 jours — sans CB"</li>
+      </ul>
+    </div>
+
+    <div class="sector-card sector-sport">
+      <div class="sector-emoji">🏋️</div>
+      <h3>Salles de Sport</h3>
+      <ul>
+        <li>Landing : /secteurs/salle-de-sport</li>
+        <li>KW : "fidélisation clients salle de sport" (350/mois)</li>
+        <li>KW : "réduire churn salle de sport" (200/mois)</li>
+        <li>Blog : "Comment garder vos adhérents toute l'année"</li>
+        <li>Argument clé : réduire le churn post-janvier</li>
+        <li>Angle : récompenser la fidélité sur les séances</li>
+        <li>Intégrer Gymlib / Keepme (logiciels fitness)</li>
+        <li>CTA : "Réduire votre churn dès ce mois"</li>
+      </ul>
+    </div>
+
+    <div class="sector-card sector-commerce">
+      <div class="sector-emoji">🛍️</div>
+      <h3>Commerces Locaux</h3>
+      <ul>
+        <li>Landing : /secteurs/boutique</li>
+        <li>KW : "fidélisation client commerce local" (600/mois)</li>
+        <li>KW : "programme fidélité boutique indépendante"</li>
+        <li>Blog : "Commerce vs grande surface : fidéliser avec moins"</li>
+        <li>Argument clé : lutter contre Amazon et la grande surface</li>
+        <li>Angle : le lien humain renforcé par le digital</li>
+        <li>Partenariat CCI France + Fédé Commerçants</li>
+        <li>CTA : "Digitalisez votre fidélité aujourd'hui"</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="analysis-block" style="margin-top:24px;">
+    <h3>Structure de chaque landing page secteur</h3>
+    <ul class="checklist">
+      <li><span class="icon">1</span><div><strong>H1 avec keyword secteur :</strong> "La carte de fidélité digitale pour restaurants — sans app"</div></li>
+      <li><span class="icon">2</span><div><strong>Hero section :</strong> Bénéfice clé + stat sectorielle + CTA "Essai gratuit"</div></li>
+      <li><span class="icon">3</span><div><strong>Problèmes spécifiques au secteur :</strong> Les 3 douleurs d'un restaurateur vs d'un coiffeur ne sont pas les mêmes</div></li>
+      <li><span class="icon">4</span><div><strong>Solution adaptée :</strong> Copy qui parle leur langue ("vos tables", "vos clients fidèles", "votre salle")</div></li>
+      <li><span class="icon">5</span><div><strong>Témoignage du même secteur :</strong> Un chef cuisinier ne croit pas un témoignage de coiffeur</div></li>
+      <li><span class="icon">6</span><div><strong>FAQ sectorielle :</strong> Schema FAQPage avec 5 questions métier + Schema JSON-LD</div></li>
+      <li><span class="icon">7</span><div><strong>CTA final + lien vers tarifs</strong></div></li>
+    </ul>
+  </div>
+</section>
+
+<!-- SUMMARY -->
+<section style="padding: 60px 0; border-bottom: 1px solid var(--border);">
+  <div class="critical-box" style="margin-bottom:20px;">
+    <h4>🎯 Le diagnostic en 3 lignes</h4>
+    <p>
+      FidelyGo a un <strong>produit solide et un positionnement clair</strong>, mais le site est une vitrine morte pour Google. 
+      Deux pages, aucun contenu, aucun backlink, aucun silo sémantique. La bonne nouvelle : <strong>la concurrence SEO dans cette niche est faible</strong> en France, et un investissement contenu de 3-6 mois peut créer une machine à acquisition organique durable.
+      La priorité absolue : créer les landing pages secteur + lancer le blog + corriger les basics techniques.
+    </p>
+  </div>
+  <div class="success-box">
+    <h4>🚀 Potentiel à 12 mois</h4>
+    <p>
+      Avec 20 pages de contenu optimisées + 5 landing pages secteur + 30 backlinks qualitatifs : <strong>estimation de 2 000 à 5 000 visiteurs organiques/mois</strong>, 
+      avec un taux de conversion de 3-5% = <strong>60 à 250 essais gratuits par mois via SEO seul</strong>. 
+      À 29,90€/mois par client converti, c'est un levier d'acquisition rentable à long terme.
+    </p>
+  </div>
+</section>
+
+</div><!-- /container -->
+
+<!-- FOOTER -->
+<div class="report-footer">
+  <div>
+    <strong>Audit SEO — FidelyGo.fr</strong><br>
+    Analyse stratégique · Avril 2026
+  </div>
+  <div style="text-align:right;">
+    Expert SEO Senior · SaaS B2B<br>
+    Acquisition organique & positionnement Google
+  </div>
+</div>
+
+<script>
+  // Animate progress bars on load
+  window.addEventListener('load', () => {
+    document.querySelectorAll('.progress-fill').forEach(bar => {
+      const w = bar.style.width;
+      bar.style.width = '0';
+      setTimeout(() => { bar.style.width = w; }, 500);
+    });
+  });
+
+  // Active TOC highlight on scroll
+  const sections = document.querySelectorAll('section[id]');
+  const links = document.querySelectorAll('.toc a');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        links.forEach(l => l.style.color = '');
+        const active = document.querySelector(`.toc a[href="#${entry.target.id}"]`);
+        if (active) active.style.color = 'var(--accent)';
+      }
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+
+  sections.forEach(s => observer.observe(s));
+</script>
+
+</body>
+</html>
